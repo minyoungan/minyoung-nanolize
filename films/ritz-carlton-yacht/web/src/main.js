@@ -304,7 +304,7 @@ function start() {
   });
   load(0); $('#loading').hidden = true;
   /* hooks for the automated test */
-  window.sim = { S, STAGES, YACHTS, goto, setMode, setAct,
+  window.sim = { S, STAGES, YACHTS, goto, setMode, setAct, camera,
     state: () => ({ i: S.i, t: S.t, total: tour.total, mode: S.mode, playing: S.playing, done: S.done, fading, pos: camera.position.toArray(), acts: Object.fromEntries(Object.entries(acts).map(([k, a]) => [k, a.v])), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
     advance: (sec, dt = .1) => { for (let k = 0; k < sec / dt; k++) step(dt, false); },
     draw: () => renderer.render(scene, camera),
