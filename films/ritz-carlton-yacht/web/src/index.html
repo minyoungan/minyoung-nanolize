@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yacht Voyage Walkthrough (independent guide)</title>
+<meta name="claude:search" content="Interactive 3D walkthrough of a luxury yacht cruise from terminal to disembarkation, as an independent, illustrative guide to The Ritz-Carlton Yacht Collection (Evrima, Ilma, Luminara). Watch a guided first-person tour, orbit an overview or walk around, and open hotspots on suites, dining, marina and more.">
+<style>
+:root{--navy:#09162c;--gold:#d6b06c;--cream:#f5ecda;--line:rgba(214,176,108,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy);color:var(--cream);font:14px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Caladea,'Cormorant Garamond',Georgia,serif;letter-spacing:.01em}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button,select{font:inherit;color:var(--cream);background:rgba(9,22,44,.82);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)} button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button[aria-pressed=true],.primary{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
+[hidden]{display:none!important}
+header{position:fixed;left:0;right:0;top:0;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 30px;background:linear-gradient(rgba(5,12,26,.75),transparent);pointer-events:none}
+header>*{pointer-events:auto} header h1{font-size:21px} header p{font-size:12px;opacity:.8}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+footer{position:fixed;left:0;right:0;bottom:0;padding:26px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,12,26,.9) 45%);display:flex;flex-direction:column;gap:7px}
+#caption{align-self:center;max-width:760px;text-align:center;font-size:16px;text-shadow:0 1px 4px #000}
+.controls{justify-content:center} .controls label{display:flex;gap:5px;align-items:center;font-size:12px}
+.bar{display:flex;gap:8px;align-items:center;max-width:760px;width:100%;margin:0 auto;font-size:11px}
+#scrub{flex:1;accent-color:var(--gold)}
+#timeline{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;position:relative}
+#timeline button{flex:1 0 108px;border-radius:12px;text-align:left;padding:5px 9px;display:grid;grid-template-columns:auto 1fr;column-gap:7px}
+#timeline i{grid-row:span 2;align-self:center;font:bold 18px Caladea,Georgia,serif;color:var(--gold)} #timeline small{font-size:10px;opacity:.7}
+#timeline button[aria-current=step]{border-color:var(--gold);background:rgba(214,176,108,.28)}
+#panel{position:fixed;right:10px;top:104px;width:236px;max-height:calc(100% - 370px);overflow:auto;background:rgba(9,22,44,.86);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+#panel.open{display:block} #panel h2{font-size:15px;color:var(--gold);margin:0 0 6px} #panel ul{list-style:none;margin-bottom:10px} #panel li button{border:0;background:none;padding:3px 0;text-align:left}
+#panel li button::before{content:'◆ ';color:var(--gold);font-size:9px} #actions{margin-bottom:10px} .note{font-size:11px;opacity:.78}
+#spots button{position:fixed;left:-14px;top:-14px;width:28px;height:28px;padding:0;background:var(--gold);color:var(--navy);font-weight:700;border:2px solid #fff;box-shadow:0 0 0 5px rgba(214,176,108,.3)}
+.modal{position:fixed;background:rgba(9,22,44,.97);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:5;overflow:auto}
+#card{left:50%;top:42%;transform:translate(-50%,-50%);width:min(380px,92vw);max-height:70%} #card p{margin:8px 0} .src{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin-bottom:10px}
+#card .primary{display:block} .x{float:right;margin-left:8px}
+#decks{left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,94vw);max-height:80%} #decks li{list-style:none;display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+#guide{inset:0;border-radius:0} #guide>div{max-width:720px;margin:0 auto} #guide section{margin:22px 0} #guide small{color:var(--gold)} #guide ul{margin:2px 0 8px 18px} #guide td{border-bottom:1px solid var(--line);padding:4px 14px 4px 0} #guide h4{margin-top:8px}
+#toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--cream);color:var(--navy);padding:8px 16px;border-radius:999px;z-index:6;max-width:92vw;text-align:center}
+#fade,#loading{position:fixed;inset:0;background:var(--navy);z-index:4}
+#fade{opacity:0;pointer-events:none;transition:opacity .3s} #fade.on{opacity:1;pointer-events:auto}
+#loading{display:grid;place-items:center;font:20px Caladea,Georgia,serif}
+#pad{position:fixed;left:12px;bottom:250px;display:grid;grid-template-columns:repeat(3,44px);gap:4px;touch-action:none}
+#pad button{height:44px;padding:0;user-select:none;-webkit-user-select:none;touch-action:none} #recentre{grid-column:1/4;height:32px!important;font-size:12px}
+body.lite #view,body.lite header,body.lite footer,body.lite #panel{display:none} #why{margin:8px 0;color:var(--gold)}
+@media (max-width:800px){header h1{font-size:17px} header p{font-size:10px} header p#yachtInfo{display:none} header{padding:calc(8px + env(safe-area-inset-top)) 8px 24px} header button{padding:4px 9px;font-size:12px}
+ #caption{font-size:13px} .controls button,.controls select{padding:4px 8px;font-size:12px} #timeline button{flex-basis:96px} #timeline small{display:none}
+ #panel{top:136px;max-height:calc(100% - 420px);min-height:150px} #pad{bottom:290px} #toast{top:120px}}
+@media (max-height:520px){#timeline{display:none} #timeline.show{display:flex} #pad{bottom:120px;transform:scale(.85);transform-origin:bottom left} #caption{font-size:12px} #panel{top:60px;max-height:calc(100% - 180px)}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the yacht walkthrough"></canvas>
+<header>
+ <div><h1 id="title">Yacht walkthrough</h1><p id="yachtInfo"></p><p>Independent guide · not affiliated with The Ritz-Carlton Yacht Collection · illustrative 3D</p></div>
+ <div class="row">
+  <span class="row" role="group" aria-label="Yacht"><button data-yacht="evrima">Evrima</button><button data-yacht="ilma">Ilma</button><button data-yacht="luminara">Luminara</button></span>
+  <button id="deckBtn">Decks</button><button id="infoBtn">Info</button><button id="guideBtn">Full guide</button>
+ </div>
+</header>
+<div id="spots"></div>
+<aside id="panel">
+ <h2>Do</h2><div id="actions" class="row"></div>
+ <h2>Hotspots</h2><ul id="list"></ul>
+ <p class="note">Every environment here is an illustration, not a replica or deck plan. Each hotspot names where its fact comes from. <span id="fps"></span></p>
+</aside>
+<footer>
+ <div id="caption" aria-live="polite"></div>
+ <div class="bar"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in this stage"><span id="clock"></span></div>
+ <div class="row controls">
+  <button id="back" aria-label="Previous stop">⏮</button><button id="play">❚❚ Pause</button><button id="skip" aria-label="Skip to next stop">⏭ Skip</button><button id="replay">⟲ Replay</button>
+  <select id="speed" aria-label="Animation speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <span class="row" role="group" aria-label="Camera"><button data-mode="tour">Walkthrough</button><button data-mode="over">Overview</button><button data-mode="free">Explore</button></span>
+  <select id="time" aria-label="Time of day"><option value="auto">Light: auto</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select>
+  <label><input type="checkbox" id="guided" checked> Guided tour</label><button id="restart">Restart journey</button>
+ </div>
+ <nav id="timeline" aria-label="Journey timeline"></nav>
+</footer>
+<div id="pad" hidden aria-label="Walking pad"><span></span><button data-key="w" aria-label="Forward">▲</button><span></span><button data-key="a" aria-label="Left">◀</button><button data-key="s" aria-label="Back">▼</button><button data-key="d" aria-label="Right">▶</button><button id="recentre">Return to start</button></div>
+<div id="card" class="modal" role="dialog" aria-label="Hotspot" hidden></div>
+<div id="decks" class="modal" role="dialog" aria-label="Deck explorer" hidden><button class="x" id="closeDecks" aria-label="Close">×</button><h2 id="deckTitle"></h2><p class="note" id="deckNote"></p><ul id="deckList"></ul></div>
+<div id="guide" class="modal" role="dialog" aria-label="Full text guide" hidden><div><button class="x" id="closeGuide">Back to 3D</button><h2>The complete journey</h2><p class="note">Independent guide, not affiliated with the cruise line. Policies change: confirm before booking.</p><p id="why"></p><div id="guideBody"></div></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="fade"></div>
+<div id="loading">Preparing your voyage…</div>
+<script>/*APP*/</script>
+</body>
+</html>
